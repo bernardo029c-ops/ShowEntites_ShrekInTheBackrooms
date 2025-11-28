@@ -1,0 +1,101 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local localPlayer = Players.LocalPlayer
+
+-- LISTA DAS ENTIDADES
+local entityNames = {
+    ["Kitty"] = true,
+    ["Wonkey"] = true,
+    ["Baldi"] = true,
+    ["RoamMoth"] = true,
+    ["Toxic_Shrek"] = true,
+    ["ScientistBeforeTransformation"] = true,
+    ["Scientist"] = true,
+    ["Monster"] = true,
+    ["Rat"] = true,
+    ["Dog"] = true,
+    ["Chef"] = true,
+    ["Munch"] = true,
+    ["Duck"] = true,
+    ["ShadowCreature"] = true,
+    ["NPC"] = true,
+    ["ShrekBob"] = true,
+    ["PartyGoer"] = true,
+    ["ShrekTheSkinner"] = true,
+    ["Clown"] = true,
+    ["Shrektopus"] = true,
+    ["Shrek"] = true,
+    ["Smiler"] = true,
+    ["SCP3008"] = true,
+    ["Donkey"] = true,
+    ["StringCreature"] = true,
+}
+
+local tracked = {}
+
+local function applyESP(model)
+    if tracked[model] then return end
+    tracked[model] = true
+
+    -- highlight
+    local hl = Instance.new("Highlight")
+    hl.Parent = model
+    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    hl.FillTransparency = 1
+    hl.OutlineTransparency = 0
+    hl.OutlineColor = Color3.fromRGB(255,0,0)
+
+    -- billboard
+    local billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = model.PrimaryPart
+
+    local label = Instance.new("TextLabel")
+    label.Parent = billboard
+    label.Size = UDim2.new(1,0,1,0)
+    label.TextScaled = false
+    label.TextSize = 18
+    label.Text = model.Name
+    label.BackgroundTransparency = 1
+    label.Font = Enum.Font.GothamBold
+    label.TextColor3 = Color3.fromRGB(255,0,0)
+
+    -- animação piscando
+    task.spawn(function()
+        while model.Parent do
+            -- vermelho
+            hl.OutlineColor = Color3.fromRGB(255,0,0)
+            label.TextColor3 = Color3.fromRGB(255,0,0)
+            task.wait(0.35)
+
+            -- branco
+            hl.OutlineColor = Color3.fromRGB(255,255,255)
+            label.TextColor3 = Color3.fromRGB(255,255,255)
+            task.wait(0.35)
+        end
+    end)
+end
+
+local function checkModel(model)
+    -- só ativa se for modelo com humanoid e dentro da lista
+    if model:IsA("Model")
+        and model:FindFirstChild("Humanoid")
+        and model:FindFirstChild("HumanoidRootPart")
+        and entityNames[model.Name] then
+
+        applyESP(model)
+    end
+end
+
+-- varredura inicial
+for _, obj in pairs(workspace:GetChildren()) do
+    checkModel(obj)
+end
+
+workspace.ChildAdded:Connect(function(obj)
+    task.wait(0.3)
+    checkModel(obj)
+end)
